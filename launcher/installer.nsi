@@ -115,6 +115,7 @@ Section
     Delete "$INSTDIR\d3dcompiler_47.dll"
     Delete "$INSTDIR\dxcompiler.dll"
     Delete "$INSTDIR\dxil.dll"
+    Delete "$INSTDIR\electron_wer.dll"
     Delete "$INSTDIR\ffmpeg.dll"
     Delete "$INSTDIR\icudtl.dat"
     Delete "$INSTDIR\libEGL.dll"

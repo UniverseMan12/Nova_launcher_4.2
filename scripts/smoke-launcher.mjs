@@ -184,7 +184,9 @@ async function fromElectron(kind) {
   await fs.copyFile(release(kind), source);
   await fs.writeFile(request, JSON.stringify({ id, kind, parentPid: 2147483647, parentStarted: new Date().toISOString(), source, target, version, sha256: await hash(source), currentSha256: await hash(target), ready: at(`${id}.ready`), result: at('update-result.json'), pending: at('installing.json') }));
   await fs.writeFile(`${request}.apply`, 'apply');
-  await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'desktop', 'install-update.ps1'), '-RequestFile', request], { env: spot.env, windowsHide: true, timeout: 240000 });
+  // The helper's output is not captured: the launcher it starts would keep those pipes open.
+  const helper = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'desktop', 'install-update.ps1'), '-RequestFile', request], { env: spot.env, stdio: 'ignore', windowsHide: true, timeout: 240000 });
+  assert.equal(await new Promise((resolve, reject) => { helper.once('error', reject); helper.once('close', resolve); }), 0, 'The update helper failed.');
   await quit(await verifyUpdated(kind, spot, target), spot.folder);
 }
 
