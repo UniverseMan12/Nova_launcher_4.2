@@ -129,13 +129,16 @@ export function createScene(canvas) {
   let gl;
   try { gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch {}
   if (!gl) { canvas.hidden = true; return still; }
+  // Without a graphics card every pixel is drawn by the CPU that also runs the page.
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const software = /swiftshader|basic render|llvmpipe|warp/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
   let main, dust;
   const COUNT = 420;
   const textures = new Map();
   let current = null, previous = null, started = 0, duration = 1500;
   let fall = 0, fallTarget = 0, shift = 0, shiftTarget = 0, burst = 0;
   let intro = calm.matches ? 0 : 1, resting = false, lost = false, frame = 0;
-  let quality = 1, slow = 0, last = 0, clock = 0;
+  let quality = software ? .4 : 1, slow = 0, last = 0, clock = 0;
   const mouse = [0, 0], aim = [0, 0];
 
   function build() {
@@ -181,7 +184,7 @@ export function createScene(canvas) {
   function draw(now) {
     frame = 0;
     if (lost || !current) return;
-    const moving = !calm.matches, delta = Math.min(.1, (now - last)/1000 || 0); last = now;
+    const moving = !calm.matches, waited = (now - last)/1000 || 0, delta = Math.min(.1, waited); last = now;
     if (moving) clock += delta;
     const progress = moving && previous ? Math.min(1, (now - started)/duration) : 1;
     if (progress === 1) previous = null;
@@ -189,8 +192,8 @@ export function createScene(canvas) {
     fall += ((moving ? fallTarget : 0) - fall)*follow*.5; shift += (shiftTarget - shift)*follow;
     burst += ((previous ? 1 : 0) - burst)*follow; intro = moving ? intro*Math.exp(-delta*2.6) : 0;
     for (const axis of [0,1]) mouse[axis] += ((moving ? aim[axis] : 0) - mouse[axis])*follow;
-    // Slow or software GPUs get fewer pixels instead of a stuttering launcher.
-    if (moving && !document.hidden) { slow = delta > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24 && quality > .4) { quality -= .2; slow = 0; } }
+    // Slow GPUs get fewer pixels instead of a stuttering launcher, sooner the slower they are.
+    if (moving && !document.hidden) { slow = waited > .034 ? slow + Math.min(6, waited/.034) : Math.max(0, slow - 1); if (slow > 24 && quality > .4) { quality -= .2; slow = 0; } }
     const ratio = Math.min(devicePixelRatio || 1, 1.5)*quality;
     const width = Math.max(1, Math.round(innerWidth*ratio)), height = Math.max(1, Math.round(innerHeight*ratio));
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
@@ -211,9 +214,13 @@ export function createScene(canvas) {
       gl.drawArrays(gl.POINTS, 0, COUNT);
     }
     canvas.dataset.drawn = String(Number(canvas.dataset.drawn || 0) + 1);
-    if (moving && !resting && !document.hidden) schedule();
+    if (moving && !resting && !document.hidden) schedule(software ? 40 : 0);
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+  function schedule(pause = 0) {
+    if (frame) return;
+    frame = 1;
+    if (pause) setTimeout(() => requestAnimationFrame(draw), pause); else requestAnimationFrame(draw);
+  }
   function wake() { last = performance.now(); schedule(); }
 
   try { build(); } catch (error) { console.warn('Scene shader unavailable:', error.message); canvas.hidden = true; return still; }
