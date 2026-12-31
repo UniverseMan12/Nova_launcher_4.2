@@ -4,7 +4,7 @@
 
 ### Current status — December 31, 2026
 
-**Not released. No Fortnite session has been started with this launcher yet**, so launching the game, hosting, joining and the in-match behaviour of the window still need an owner test before release. Gameplay, the game server and the backend are unchanged from 0.4.5.
+**Released as [v0.5.0](https://github.com/UniverseMan12/Nova_launcher_4.2/releases/tag/v0.5.0). No Fortnite session with this launcher was confirmed before release**, so launching the game, hosting, joining and the in-match behaviour of the window still need an owner test. Gameplay, the game server and the backend are unchanged from 0.4.5.
 
 Source `578498ff13f662e8b764c950c68c5cb7d73d2e64` passed [desktop workflow 52994312418](https://github.com/UniverseMan12/Nova_launcher_4.2/actions/runs/52994312418) on Windows: 71 Node tests, 22 Rust tests, Clippy without warnings and 13 UI tests. The packaged EXE then passed these checks on the runner:
 
@@ -17,7 +17,7 @@ Source `578498ff13f662e8b764c950c68c5cb7d73d2e64` passed [desktop workflow 52994
 
 Problems found and fixed on the way: setup failed when started from PowerShell 7, starting an update crashed the launcher, `electron_wer.dll` stayed behind after an upgrade, and software-rendered PCs started the scene at full quality.
 
-Sizes: installer 56.7 MiB (0.4.5: 137.8), portable 62.5 MiB (0.4.5: 125.9). Startup time was not compared. The Windows screenshots in artifact `18343665123` were not inspected; the interface was reviewed in Chromium on Linux. The EXEs are not signed.
+Sizes: installer 56.7 MiB (0.4.5: 137.8), portable 62.5 MiB (0.4.5: 125.9). Startup time was not compared. The four Windows screenshots attached to the release were inspected. The published EXEs were downloaded again and match the release checksums. The EXEs are not signed.
 
 ## NOVA DROP 0.4.5 — updater correction
 
