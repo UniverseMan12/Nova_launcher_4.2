@@ -30,7 +30,7 @@ fs.mkdirSync(path.dirname(backend), { recursive: true });
 const archive = path.join(build, 'backend-source.zip');
 execFileSync('git', ['-C', path.join(ROOT, 'vendor', 'LawinServer'), 'archive', '--format=zip', '--output', archive, lock.backend.commit]);
 const extract = path.join(build, 'extract-backend.ps1');
-fs.writeFileSync(extract, "param([string]$Archive,[string]$Destination)\n$ErrorActionPreference='Stop'\nExpand-Archive -LiteralPath $Archive -DestinationPath $Destination\n");
+fs.writeFileSync(extract, "param([string]$Archive,[string]$Destination)\n$ErrorActionPreference='Stop'\nImport-Module \"$PSHOME\\Modules\\Microsoft.PowerShell.Archive\\Microsoft.PowerShell.Archive.psd1\" -Force\nExpand-Archive -LiteralPath $Archive -DestinationPath $Destination\n");
 execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', extract, '-Archive', archive, '-Destination', backend], { stdio: 'inherit', windowsHide: true });
 installBackendManifest(backend);
 execFileSync('cmd.exe', ['/d', '/c', 'npm.cmd ci --ignore-scripts --no-audit --no-fund'], { cwd: backend, stdio: 'inherit', windowsHide: true });
