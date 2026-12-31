@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/**'
       - 'desktop/**'
+      - 'launcher/**'
       - 'scripts/**'
       - 'tests/**'
       - 'dependencies.lock.json'

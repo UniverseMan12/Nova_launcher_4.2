@@ -2,13 +2,15 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { prepareWorkspace } from './bootstrap.mjs';
 import { validateOptions } from './options.mjs';
+import { connect } from './channel.mjs';
 
 const controller = new AbortController();
-const send = value => { if (process.connected) process.send(value); };
+const channel = connect();
+const send = channel.send;
 const status = (message, state = 'info') => send({ type: 'status', message, state });
 let started = false;
-process.on('disconnect', () => controller.abort());
-process.on('message', async message => {
+channel.onClose(() => controller.abort());
+channel.onMessage(async message => {
   if (message.type === 'stop') { controller.abort(); return; }
   if (message.type !== 'start' || started) return;
   started = true;
@@ -83,5 +85,5 @@ process.on('message', async message => {
   } catch (error) {
     if (controller.signal.aborted) send({ type: 'done', cancelled: true });
     else send({ type: 'failure', message: error.message });
-  } finally { if (process.connected) process.disconnect(); }
+  } finally { channel.close(); }
 });

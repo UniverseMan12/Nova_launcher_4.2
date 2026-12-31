@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'desktop/**'
+      - 'launcher/**'
       - 'src/**'
       - 'scripts/**'
       - 'tests/**'
@@ -14,45 +15,69 @@ on:
       - '.github/workflows/build-launcher.yml'
 permissions:
   contents: read
+concurrency:
+  group: build-launcher-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  RUST_VERSION: '1.100.1'
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      - name: Install the pinned Rust toolchain
+        shell: pwsh
+        run: |
+          rustup toolchain install $env:RUST_VERSION --profile minimal --component clippy --no-self-update
+          rustup default $env:RUST_VERSION
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            launcher/target
+          key: launcher-${{ env.RUST_VERSION }}-${{ hashFiles('launcher/Cargo.lock') }}
+      - name: Install NSIS if the runner lacks it
+        shell: pwsh
+        run: if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis --yes --no-progress }
       - run: npm ci
       - run: npm run setup
       - run: node scripts/prepare-extractor.mjs
+      - run: npm test
+      - run: npm run test:launcher -- --locked
+      - run: cargo clippy --manifest-path launcher/Cargo.toml --locked --all-targets -- -D warnings
+      - run: npm run test:desktop
       - run: npm run package:release
-      - run: node scripts/smoke-release.mjs
-      - run: node scripts/smoke-portable.mjs
-      - run: node scripts/smoke-update.mjs
+      - name: Build the update test edition (never published)
+        shell: pwsh
+        run: |
+          cargo build --release --locked --manifest-path launcher/Cargo.toml --features bundled,update-fixture
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item launcher/target/release/nova-drop.exe build/update-fixture.exe
+      - run: node scripts/smoke-launcher.mjs
       - run: node scripts/release-files.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: NOVA-DROP-0.4.5-Windows-x64
+          name: NOVA-DROP-0.5.0-Windows-x64
           path: |
             dist/*.exe
             dist/SHA256SUMS.txt
             dist/RELEASE-NOTES.md
-            dist/launcher-preview.png
-            dist/launcher-updates.png
-            dist/launcher-changelog.png
+            dist/*.png
           if-no-files-found: error
           retention-days: 90
       - name: Preserve failed-package diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-DROP-0.4.5-unverified-diagnostics
+          name: NOVA-DROP-0.5.0-unverified-diagnostics
           path: |
-            dist/NOVA-DROP-0.4.5-x64-nsis.exe
-            dist/NOVA-DROP-0.4.5-x64-portable.exe
-            dist/builder-effective-config.yaml
+            dist/
             test-results/
           if-no-files-found: ignore
           retention-days: 3
