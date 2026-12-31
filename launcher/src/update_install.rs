@@ -32,8 +32,9 @@ pub fn process_started(pid: u32) -> Option<String> {
         known && code == STILL_ACTIVE as u32
     };
     let ticks = ((created.dwHighDateTime as i64) << 32) | created.dwLowDateTime as i64;
-    let time = chrono::DateTime::from_timestamp(ticks / 10_000_000 - 11_644_473_600, (ticks % 10_000_000 * 100) as u32)?;
-    running.then(|| time.format("%Y-%m-%dT%H:%M:%S%.7fZ").to_string())
+    // Seven decimals, like .NET's "o" format in the helper; chrono only has 3, 6 or 9.
+    let time = chrono::DateTime::from_timestamp(ticks / 10_000_000 - 11_644_473_600, 0)?;
+    running.then(|| format!("{}.{:07}Z", time.format("%Y-%m-%dT%H:%M:%S"), ticks % 10_000_000))
 }
 #[cfg(not(windows))]
 pub fn process_started(_pid: u32) -> Option<String> {
@@ -144,7 +145,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn process_identity_covers_running_processes_only() {
-        assert!(process_started(std::process::id()).unwrap().ends_with('Z'));
+        let started = process_started(std::process::id()).unwrap();
+        assert!(started.len() == 28 && started.ends_with('Z') && chrono::DateTime::parse_from_rfc3339(&started).is_ok(), "{started}");
         assert_eq!(process_started(u32::MAX - 3), None);
     }
     /// Drives the real helper: it must become ready, then refuse to touch the
