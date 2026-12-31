@@ -50,7 +50,7 @@ The built-in download targets **4.2 / CL-4072250** only. It does not install or 
 
 - **Classic:** the normal island and practice tools.
 - **Thanos:** choose **Thanos normal** under the shared Thanos card for the ordinary Infinity Gauntlet playlist on the full island. No fixed Showdown arena or additional Showdown respawns.
-- **Infinity Showdown:** choose this option under the same Thanos card for a compact fixed arena, randomly assigned Thanos, retained equipment and ten extra respawns. After Thanos dies, a shared 20-second cooldown precedes the next random draw. Every eligible player can be selected, including the previous Thanos once ready.
+- **Infinity Showdown:** choose the Infinity Showdown card for a compact fixed arena, randomly assigned Thanos, retained equipment and ten extra respawns. After Thanos dies, a shared 20-second cooldown precedes the next random draw. Every eligible player can be selected, including the previous Thanos once ready.
 
 The selected mode is preselected in Reboot; click **Start server**, then **Play** in Fortnite. Friends joining your session use the host's rules.
 
