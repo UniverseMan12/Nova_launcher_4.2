@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { ROOT } from '../src/config.js';
 import { setup, lock, verifyDll } from './setup.js';
 import { patchBackend } from './patch-backend.js';
-import './create-icon.mjs';
+import { downloadVerified } from './download.js';
 import { installBackendManifest } from './backend-dependencies.js';
 import { prepareExtractor } from './prepare-extractor.mjs';
 
@@ -30,7 +30,7 @@ fs.mkdirSync(path.dirname(backend), { recursive: true });
 const archive = path.join(build, 'backend-source.zip');
 execFileSync('git', ['-C', path.join(ROOT, 'vendor', 'LawinServer'), 'archive', '--format=zip', '--output', archive, lock.backend.commit]);
 const extract = path.join(build, 'extract-backend.ps1');
-fs.writeFileSync(extract, "param([string]$Archive,[string]$Destination)\n$ErrorActionPreference='Stop'\nExpand-Archive -LiteralPath $Archive -DestinationPath $Destination\n");
+fs.writeFileSync(extract, "param([string]$Archive,[string]$Destination)\n$ErrorActionPreference='Stop'\nImport-Module \"$PSHOME\\Modules\\Microsoft.PowerShell.Archive\\Microsoft.PowerShell.Archive.psd1\" -Force\nExpand-Archive -LiteralPath $Archive -DestinationPath $Destination\n");
 execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', extract, '-Archive', archive, '-Destination', backend], { stdio: 'inherit', windowsHide: true });
 installBackendManifest(backend);
 execFileSync('cmd.exe', ['/d', '/c', 'npm.cmd ci --ignore-scripts --no-audit --no-fund'], { cwd: backend, stdio: 'inherit', windowsHide: true });
@@ -55,3 +55,19 @@ function walk(directory) {
 walk(destination);
 fs.writeFileSync(path.join(destination, 'payload.json'), JSON.stringify({ version: '0.2.0', files }, null, 2));
 console.log(`Staged ${Object.keys(files).length} verified files for release.`);
+
+// LawinServer and the session engine are JavaScript, so the launcher embeds an
+// official Node runtime next to them. The Rust build includes this archive.
+const node = JSON.parse(fs.readFileSync(path.join(ROOT, 'launcher', 'node-runtime.json'), 'utf8'));
+const cached = path.join(build, `node-${node.version}.exe`), bundle = path.join(build, 'bundle'), zip = path.join(build, 'bundle.zip');
+const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+if (!fs.existsSync(cached) || digest(cached) !== node.sha256) await downloadVerified(`https://nodejs.org/dist/v${node.version}/win-x64/node.exe`, cached, { sha256: node.sha256, maxBytes: 128 * 1024 * 1024 });
+fs.rmSync(bundle, { recursive: true, force: true });
+fs.mkdirSync(path.join(bundle, 'worker'), { recursive: true });
+fs.copyFileSync(cached, path.join(bundle, 'node.exe'));
+for (const name of ['worker.mjs', 'channel.mjs', 'bootstrap.mjs', 'options.mjs']) fs.copyFileSync(path.join(ROOT, 'desktop', name), path.join(bundle, 'worker', name));
+fs.cpSync(destination, path.join(bundle, 'payload'), { recursive: true });
+fs.rmSync(zip, { force: true });
+// Windows' own tar writes zip archives with forward slashes and long paths.
+execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-c', '-f', zip, '-C', bundle, 'node.exe', 'worker', 'payload'], { stdio: 'inherit', windowsHide: true });
+console.log(`Bundled the session engine: ${(fs.statSync(zip).size/1024**2).toFixed(1)} MiB.`);

@@ -1,5 +1,8 @@
 $ErrorActionPreference = 'Stop'
 Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1" -Force
+# Started from PowerShell 7, Windows PowerShell would otherwise load its newer,
+# incompatible archive module.
+Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Archive\Microsoft.PowerShell.Archive.psd1" -Force
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $runtime = Join-Path $projectRoot 'runtime'
 $out = Join-Path $runtime ('extracted-' + [Guid]::NewGuid().ToString('N'))

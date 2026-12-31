@@ -5,35 +5,20 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { prepareWorkspace } from '../desktop/bootstrap.mjs';
-import { validateOptions, normalizeSettings } from '../desktop/options.mjs';
-
-test('corrupt saved settings recover without losing valid user selections', () => {
-  for (const value of [null, 'broken', [], 42, {gamePath:[],host:{},mode:'invalid'}]) assert.deepEqual(normalizeSettings(value), {autoSprint:false,mode:'solo',gameMode:'classic',gamePath:'',host:''});
-  assert.deepEqual(normalizeSettings({mode:'join',gamePath:'C:/game',host:'FN42:25.1.2.3',gameMode:'infinity',unknown:1}), {autoSprint:false,mode:'join',gameMode:'infinity',gamePath:'C:/game',host:'FN42:25.1.2.3'});
-});
+import { validateOptions } from '../desktop/options.mjs';
 
 test('desktop launch requests reject unsupported actions and missing paths', () => {
   for (const value of [null, {}, { mode: 'shell', gamePath: 'C:/game' }, { mode: 'solo', gamePath: '' }]) assert.throws(() => validateOptions(value));
   assert.deepEqual(validateOptions({ mode: 'join', gamePath: ' C:/game ', host: ' 25.1.2.3 ', unexpected: true }), { autoSprint:false, mode: 'join', gamePath: 'C:/game', host: '25.1.2.3', gameMode: 'classic' });
   assert.equal(validateOptions({mode:'host',gamePath:'C:/game',gameMode:'infinity'}).gameMode,'infinity');
   assert.equal(validateOptions({mode:'solo',gamePath:'C:/game',gameMode:'thanos'}).gameMode,'thanos');
-  assert.equal(normalizeSettings({gameMode:'thanos'}).gameMode,'thanos');
   assert.throws(()=>validateOptions({mode:'host',gamePath:'C:/game',gameMode:'anything'}),/Choose Classic/);
 });
 
-test('Auto-Sprint requires the current beta warning and legacy enabled profiles return to off', () => {
+test('Auto-Sprint requires the current beta warning', () => {
   const options={mode:'solo',gameMode:'classic',gamePath:'C:/game',host:'',autoSprint:true};
-  for(const autoSprintBetaAcknowledged of [undefined,false,true,0,2,'1']) {
-    assert.equal(normalizeSettings({...options,autoSprintBetaAcknowledged}).autoSprint,false);
-    assert.throws(()=>validateOptions({...options,autoSprintBetaAcknowledged}),/experimental beta/);
-  }
-  const confirmed={...options,autoSprintBetaAcknowledged:1};
-  assert.equal(normalizeSettings(confirmed).autoSprint,true);
-  assert.equal(validateOptions(confirmed).autoSprintBetaAcknowledged,1);
-  const disabled=normalizeSettings({...confirmed,autoSprint:false});
-  assert.equal(disabled.autoSprint,false);
-  assert.equal(disabled.autoSprintBetaAcknowledged,undefined,'Turning off clears acknowledgement so enabling asks again');
-  assert.equal(normalizeSettings({...disabled,autoSprint:true}).autoSprint,false);
+  for(const autoSprintBetaAcknowledged of [undefined,false,true,0,2,'1']) assert.throws(()=>validateOptions({...options,autoSprintBetaAcknowledged}),/experimental beta/);
+  assert.equal(validateOptions({...options,autoSprintBetaAcknowledged:1}).autoSprintBetaAcknowledged,1);
 });
 
 test('packaged workspace verifies payload integrity, rejects path traversal and recovers from interrupted setup', async t => {

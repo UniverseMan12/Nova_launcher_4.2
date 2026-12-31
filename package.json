@@ -1,10 +1,9 @@
 {
   "name": "fortnite-backend-local",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "private": true,
   "description": "NOVA DROP launcher for Fortnite 4.2",
   "type": "module",
-  "main": "desktop/main.mjs",
   "author": "UniverseMan12",
   "license": "UNLICENSED",
   "engines": {
@@ -16,74 +15,13 @@
     "test": "node --test tests/*.test.js",
     "doctor": "node src/cli.js --doctor",
     "backend": "node src/cli.js --backend",
-    "desktop": "electron .",
-    "test:desktop": "node node_modules/electron/install.js && playwright test -c desktop/playwright.config.mjs",
+    "desktop": "cargo run --manifest-path launcher/Cargo.toml",
+    "test:desktop": "playwright test -c tests/ui/playwright.config.mjs",
     "stage:release": "node scripts/stage-release.mjs",
-    "package:dir": "npm run stage:release && electron-builder --dir --win --x64 --publish never",
-    "package:release": "npm test && npm run test:desktop && npm run stage:release && electron-builder --win nsis portable --x64 --publish never"
+    "package:release": "npm run stage:release && node scripts/package-release.mjs",
+    "test:launcher": "cargo test --manifest-path launcher/Cargo.toml"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1",
-    "electron": "45.2.1",
-    "electron-builder": "26.18.0"
-  },
-  "build": {
-    "appId": "com.universeman.fortnitelauncher",
-    "productName": "NOVA DROP",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "desktop/**/*",
-      "!desktop/**/*.spec.mjs",
-      "!desktop/playwright.config.mjs",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "build/payload",
-        "to": "payload"
-      },
-      {
-        "from": "desktop",
-        "to": "worker",
-        "filter": [
-          "worker.mjs",
-          "bootstrap.mjs",
-          "options.mjs"
-        ]
-      },
-      {
-        "from": "build/icon.png",
-        "to": "icon.png"
-      },
-      {
-        "from": "desktop/install-update.ps1",
-        "to": "update/install-update.ps1"
-      }
-    ],
-    "asar": true,
-    "npmRebuild": false,
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "icon": "build/icon.png",
-      "signAndEditExecutable": true,
-      "signExecutable": false
-    },
-    "nsis": {
-      "artifactName": "NOVA-DROP-${version}-${arch}-nsis.${ext}",
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "runAfterFinish": false,
-      "deleteAppDataOnUninstall": false
-    },
-    "portable": {
-      "artifactName": "NOVA-DROP-${version}-${arch}-portable.exe",
-      "unpackDirName": true
-    }
+    "@playwright/test": "1.64.1"
   }
 }
