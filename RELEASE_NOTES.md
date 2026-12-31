@@ -1,20 +1,18 @@
-# NOVA DROP 0.4.5
+# NOVA DROP 0.5.0
 
-Regular Windows x64 update fixing the launcher update handoff. Gameplay, the game server and the 0.4.4 sprint/Thanos/reset fixes are unchanged.
+The launcher is rebuilt in Rust with a completely new, animated interface. Gameplay, the game server and the backend are unchanged from 0.4.5.
 
-## Fixed
+## New
 
-The old launcher could close after **Update and restart** without installing the download or reopening. Its update helper was tied to the closing process. The corrected helper runs independently, completes replacement and restarts NOVA DROP. Verification, cancellation and backup protections remain in place.
+- **Rust instead of Electron.** NOVA DROP uses the WebView2 component of Windows and no longer ships its own copy of Chrome.
+- **Full-window Season 4 scenes.** Each mode has its own world, and switching modes snaps one into the next.
+- **Follow your drop.** A glider tracks each real startup step, from the game check to the lobby. "Your move" appears when Reboot waits for you to click Start server.
+- **Classic, Thanos and Infinity Showdown** each have their own card.
+- **Game downloads** show speed and time left.
+- **Lighter while you play.** The scene pauses while Fortnite is in front. Reduced motion in Windows turns animation off.
 
-The regression test now exits the process that actually starts the helper. The previous upgrade test kept that process alive, so its success did not establish that the in-app handoff worked.
+## Updating
 
-## Install this correction once
+From 0.4.5, use **Launcher updates, Download update, Update and restart**, or run the new installer. The old Electron files are removed. Your settings, locker, Fortnite folder and game files are kept. Versions 0.4.2 to 0.4.4 need the installer or portable EXE once, because their updater is broken.
 
-**Versions 0.4.2–0.4.4 need one manual upgrade**, because the fault is in their existing updater. Download the appropriate file below and close the old launcher:
-
-- **NOVA-DROP-0.4.5-x64-nsis.exe:** run it to update an installed launcher.
-- **NOVA-DROP-0.4.5-x64-portable.exe:** replace your old portable EXE and start this one.
-
-Your saved settings, Fortnite folder and game installation are retained. Later updates use **Launcher updates → Download update → Update and restart**. The updater still downloads a complete launcher package, not the game.
-
-Detailed verification is recorded in [RELEASE_QA.md](https://github.com/UniverseMan12/Nova_launcher_4.2/blob/main/RELEASE_QA.md). Auto-Sprint remains Beta; the previous multiplayer testing limits remain unchanged. The bot-lobby prototype is not included.
+The launcher needs Microsoft Edge WebView2. Windows 11 and up-to-date Windows 10 include it. The EXEs are unsigned, as before. Auto-Sprint remains Beta.

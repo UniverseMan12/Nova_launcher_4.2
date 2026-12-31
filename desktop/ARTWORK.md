@@ -15,7 +15,7 @@ Fortnite artwork belongs to its respective rights holders; these sources are att
 
 ## NOVA DROP identity
 
-`ui/nova-drop.png` is the teal orbit and star emblem supplied by the repository owner on November 3, 2026. The 1254 × 1254 transparent PNG is copied unchanged from the attachment and used in the sidebar and startup screen. `scripts/create-icon.mjs` copies it into the build resources; electron-builder converts it to the Windows icon. No image-generation tool was used for this replacement. Source SHA-256: `00af8064ff12420a511ab0c7d3d34d8d2d4d05d8d9ccf3f02fb5f973149b9229`.
+`ui/nova-drop.png` is the teal orbit and star emblem supplied by the repository owner on November 3, 2026. The 1254 × 1254 transparent PNG is copied unchanged from the attachment and used in the sidebar and startup screen. `launcher/icons/` holds the Windows icon, cropped to the emblem and resized from it. No image-generation tool was used for this replacement. Source SHA-256: `00af8064ff12420a511ab0c7d3d34d8d2d4d05d8d9ccf3f02fb5f973149b9229`.
 
 `docs/thanos-dancing.gif` is the owner's supplied animation, optimized for the GitHub README to 360 × 202 pixels at 8 frames per second, retaining its approximately 75-second duration and watermark. It replaces the standalone logo in the README.
 
@@ -28,3 +28,7 @@ Generation prompt:
 ## 0.4.3 mode picker
 
 At the owner's request, ordinary Thanos and Infinity Showdown now share the existing owner-supplied `ui/thanos.png` on one Thanos card and hero. A selector chooses the rules. No generated image is included in this update. The old `ui/art/thanos-gauntlet.jpg` is no longer displayed.
+
+## 0.5.0 scenes
+
+No new artwork. `ui/scene.js` draws the existing images above with a WebGL shader that adds colour grading, parallax, light, embers and the change between modes; the files are unchanged. Classic uses `season4-showdown.jpg`, both Thanos modes use `thanos.png`, and Join friend, Settings and Activity use `hop-rocks.jpg`. The glider and interface icons are drawn in code.

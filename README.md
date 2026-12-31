@@ -6,7 +6,23 @@
 
 ![NOVA DROP with Classic, Thanos and Infinity Showdown](docs/launcher-preview.png)
 
-*NOVA DROP 0.4.5, with the shared Thanos selector, clearer settings and update changelog.*
+*NOVA DROP 0.5.0, the Rust edition. The published downloads below are still 0.4.5 until 0.5.0 is released.*
+
+## New in 0.5.0: Rust instead of Electron
+
+The desktop launcher is now a Rust program (Tauri 2) that shows its interface through the WebView2 component of Windows instead of shipping its own copy of Chrome. Each game mode has its own full-window animated scene, starting a session is shown as a glider dropping through the real startup steps, and game downloads show speed and time left. Animations stop when Windows is set to reduce motion, and the scene pauses while Fortnite is running in front.
+
+Settings, locker, game folder and update flow carry over. LawinServer and the session engine are JavaScript, so the EXE still contains a small Node.js runtime that runs only during a session. The launcher needs Microsoft Edge WebView2, which Windows 11 and up-to-date Windows 10 already have; it opens the download page if it is missing.
+
+| Path | Contents |
+| --- | --- |
+| `launcher/` | Rust launcher: window, settings, sessions, updates, installer script |
+| `desktop/ui/` | Interface: `app.js`, `scene.js` (WebGL scenes), `bridge.js` (the only calls into Rust) |
+| `desktop/worker.mjs` | Session engine started by the Rust launcher |
+| `tests/ui/` | Interface tests in a browser with a stand-in for Rust |
+| `scripts/smoke-launcher.mjs` | Packaged first use, updates and the move from Electron 0.4.5, on Windows CI |
+
+Develop with [Rust](https://rustup.rs) and Node.js 22: `npm ci`, `npm run setup`, then `npm run desktop`. Test with `npm test`, `npm run test:launcher` and `npm run test:desktop`. `npm run package:release` builds both EXEs on Windows and also needs [NSIS](https://nsis.sourceforge.io).
 
 ## Controls and updates in 0.4.4
 
@@ -255,6 +271,7 @@ LawinServer V1 remains a local single-user emulator on each PC. Multiplayer shar
 
 ## Project files
 
+- launcher/ and desktop/: the Rust desktop launcher and its interface.
 - src/: launcher, validation and process management.
 - scripts/: setup, backend adaptations and Windows game startup.
 - server/: game-thread actions and Reboot UI for local practice tools.
