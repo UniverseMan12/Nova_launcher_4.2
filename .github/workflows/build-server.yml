@@ -80,6 +80,7 @@ jobs:
           Copy-Item "upstream/x64/Release/Project Reboot 3.0.dll" package/reboot.dll
           Copy-Item upstream/LICENSE package/REBOOT-LICENSE.txt
           (Get-FileHash package/reboot.dll -Algorithm SHA256).Hash.ToLower() | Set-Content package/reboot.sha256
+          Get-Content package/reboot.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-server
