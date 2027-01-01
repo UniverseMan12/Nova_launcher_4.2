@@ -52,7 +52,7 @@ The built-in download targets **4.2 / CL-4072250** only. It does not install or 
 - **Thanos:** choose **Thanos normal** under the shared Thanos card for the ordinary Infinity Gauntlet playlist on the full island. No fixed Showdown arena or additional Showdown respawns.
 - **Infinity Showdown:** choose the Infinity Showdown card for a compact fixed arena, randomly assigned Thanos, retained equipment and ten extra respawns. After Thanos dies, a shared 20-second cooldown precedes the next random draw. Every eligible player can be selected, including the previous Thanos once ready.
 
-The selected mode is preselected in Reboot; click **Start server**, then **Play** in Fortnite. Friends joining your session use the host's rules.
+The selected mode is preselected in the host window; click **Start server**, then **Play** in Fortnite. Friends joining your session use the host's rules.
 
 ## Launcher and multiplayer
 
@@ -73,7 +73,7 @@ For **0.5.0**, choose **[NOVA-DROP-0.5.0-x64-nsis.exe](https://github.com/Univer
 1. Open **Play** and click **Download Fortnite 4.2**, or use **Choose folder** if you already have the game. The downloaded installation is selected automatically; an existing installation should contain FortniteGame and Engine.
 2. Choose **Solo**, **Host friends**, or **Join friend**. Join accepts the host's invitation or VPN/LAN IPv4 address.
 3. Click **Launch Fortnite**. Components are prepared automatically. First use needs internet access.
-4. When hosting, Reboot opens with the selected mode already set. Click **Start server**, then press **Play** in Fortnite. Start **Bus Countdown** when everyone is on the island.
+4. When hosting, the **NOVA DROP Host** window opens with the selected mode already set. Click **Start server**, then press **Play** in Fortnite. Click **Start Bus** when everyone is on the island.
 
 **EXE requirements:** Windows 10/11 x64, Fortnite 4.2 files, and the [Visual C++ x64 runtime](https://aka.ms/vc14/vc_redist.x64.exe). **Node.js and Git are not needed by EXE users**: the EXE carries the JavaScript runtime and the backend source/dependencies are included. Some pinned upstream DLLs download directly on first use. Game files and Hamachi are separate. Settings and runtime data live under `%APPDATA%/FortniteLauncher`, so the install directory can remain read-only. The portable EXE also uses this per-user data directory.
 
@@ -114,12 +114,12 @@ The backend and Reboot components are downloaded automatically on first launch. 
 
 1. Open **START.cmd**.
 2. Paste the folder containing **FortniteGame** and **Engine**, then press **Enter**.
-3. In **Project Reboot**, choose **Solo** or **Thanos (experimental)** and click **Start server**. There is no countdown.
-4. Wait for Fortnite to open, then press **Play** in the lobby. Keep the launcher and Reboot windows open.
+3. In the **NOVA DROP Host** window, choose **Classic**, **Thanos** or **Infinity Showdown** and click **Start server**. There is no countdown.
+4. Wait for Fortnite to open, then press **Play** in the lobby. Keep the launcher and the host window open.
 
 The command prompt asks only for the folder, without showing a saved personal path. Green checkmarks mean a step completed, yellow dots mean startup is in progress, and red crosses indicate errors. The launcher detects the build, prepares components and opens Fortnite after you start the host. Press **Ctrl+C** in the launcher to stop the session.
 
-The host runs a separate Fortnite process. Its unused Unreal game window is hidden. Reboot's playlist selection remains open until you click **Start server**, even if you take several minutes. Restart the launcher to change the playlist after the server has started.
+The host runs a separate Fortnite process. Its unused Unreal game window is hidden. The host window waits until you click **Start server**, even if you take several minutes. Restart the launcher to change the playlist after the server has started.
 
 **Thanos is experimental:** the preset selects the Carmine playlist and checks that the asset exists. It does not guarantee that the Infinity Gauntlet, abilities or complete match rules work in this server implementation.
 
@@ -141,12 +141,12 @@ Use the same **Fortnite 4.2 CL-4072250** build and the latest launcher on every 
 
 1. Install **[Hamachi](https://vpn.net/)** on each PC. The host creates a private network; friends join it with its network ID and password. Keep Hamachi connected. On the same LAN, skip this step.
 2. **Host:** open **HOST.cmd** and enter the game folder.
-3. In Reboot, choose the playlist and click **Start server**. Players can load onto the island immediately, even when only the host has joined.
-4. Wait for **Server listening** and **Joinable: true** in Reboot. Give friends your Hamachi **IPv4** address, also listed next to the Hamachi adapter in the launcher.
+3. In the host window, choose the rules and click **Start server**. Players can load onto the island immediately, even when only the host has joined.
+4. Wait for **Server listening** and **Server open** in the host window. Give friends your Hamachi **IPv4** address, also listed next to the Hamachi adapter in the launcher.
 5. **Friends:** open **JOIN.cmd**, enter their own game folder, then the host's VPN IPv4 address. No port or `http://` prefix is needed. Guests do not start another game server.
 6. Everyone presses **Play** in their lobby. Keep the launchers and VPN open. The host must stay connected for the match to continue.
 
-Wait for your friends on the island, then click **Start Bus Countdown** in Reboot to begin the round. The old minimum-player setting was removed: in Fortnite 4.2 it could block creation of the first player's character and leave them behind the loading screen.
+Wait for your friends on the island, then click **Start Bus** in the host window to begin the round. The old minimum-player setting was removed: in Fortnite 4.2 it could block creation of the first player's character and leave them behind the loading screen.
 
 Each installation gets a persistent, distinct player name automatically. Download a fresh launcher ZIP for friends; do not copy your config.local.json to their PC. If it was copied, remove just the `multiplayerName` field from their config.local.json before restarting to generate a new identity.
 
@@ -156,31 +156,31 @@ If Play returns to the lobby, check that the host is still joinable and the roun
 
 The HTTP login backend and XMPP stay on each player's own PC; only game traffic goes to the host. Inventory/profile changes remain local. This provides a shared game server, without shared Epic friends lists, lobby parties or public matchmaking. Guests need their own launcher requirements but only run one Fortnite process.
 
-The host's **Local tools** continue to target the host player. Practice respawn starts **off** in HOST.cmd so normal eliminations can finish a multiplayer match; you can enable it in Reboot for practice. Guests do not receive automatic operator permissions. Keep **Private IPs are operator** off unless you deliberately want to grant those permissions.
+The host's **Tools** page continues to target the host player. Practice respawn starts **off** in HOST.cmd so normal eliminations can finish a multiplayer match; you can enable it under **Tools** for practice. Guests do not receive automatic operator permissions. Keep **Friends may use admin commands** (under **Advanced**) off unless you deliberately want to grant those permissions.
 
 Automated checks cover separate player identities, VPN matchmaking addresses, guest startup/cleanup and switching back to local play. The owner reported successful two-player Hamachi gameplay on an earlier build; remote cosmetics and Showdown's death/reselection flow have not been retested with two players in 0.4.4. **START.cmd** still starts local play.
 
 ## Local tools
 
-After the server starts, open **Local tools** at the top of the Reboot window. Join your match before using the buttons. Controls are grouped into **Player**, **Items** and **Building & ammo** tabs. The connection indicator shows whether your player is available.
+After the server starts, open **Tools** in the host window. Join your match before using the buttons. Controls are grouped into **You**, **Items** and **Building & ammo**. The line at the bottom shows whether your player is available and what the last action did. Buttons that say **Hold** must be held for a moment.
 
 | Control | Effect |
 | --- | --- |
-| Respawn me | Creates a new pawn at your saved spot, or near your previous position, with full health and shield. |
-| Heal + shield | Restores health and shield to at least 100 while alive, without reducing higher values. |
+| Respawn | Creates a new pawn at your saved spot, or near your previous position, with full health and shield. |
+| Heal | Restores health and shield to at least 100 while alive, without reducing higher values. |
 | Auto-heal | Restores health and shield every half second; does not prevent instant death. |
-| Save my spot / Return to spot | Saves one position for this session, then teleports back when the location is clear. Also sets your respawn point. |
-| Clear spot | Returns respawning to your previous position. |
-| Infinity Gauntlet | Spawns the 4.2 Carmine gadget for you to pick up. Requires Enable AGIDs; transformation remains experimental. |
+| Save spot / Go to spot | Saves one position for this session, then teleports back when the location is clear. Also sets your respawn point. |
+| Forget saved spot | Returns respawning to your previous position. |
+| Infinity Gauntlet | Spawns the 4.2 Carmine gadget for you to pick up. Requires **Gauntlet support** under **Advanced**; transformation remains experimental. |
 | Item selection | Choose from ten items, including SCAR, pump shotgun, sniper, rocket launcher, shields, medkits and bandages. Consumable stack sizes are bounded. |
-| Spawn chest loot | Drops a random chest's loot in front of you. |
-| Give starter kit | Adds an assault rifle, shotgun, ammunition and materials. |
+| Chest loot | Drops a random chest's loot in front of you. |
+| Starter kit | Adds an assault rifle, shotgun, ammunition and materials. |
 | Refill materials / ammo | Replenishes supplies once. |
 | Clear player builds | Removes player-built structures; keeps map buildings. |
-| Clear spawned loot | Removes only pickups created by these local tools; keeps map loot and items already collected. |
+| Clear loot | Removes only pickups created by these local tools; keeps map loot and items already collected. |
 | Infinite ammo / materials | Replenishes supplies every half second, including the equipped weapon's magazine. |
 
-**Practice respawn** is enabled by default in START.cmd (disabled by default in HOST.cmd). It keeps your inventory and prevents your local death from ending the round, so you can click **Respawn me** after dying. Turn it off for normal elimination behavior. It cannot reopen a match that has already ended. Respawning as Thanos or preserving special transformations is not guaranteed.
+**Practice respawn** is enabled by default in START.cmd (disabled by default in HOST.cmd). It keeps your inventory and prevents your local death from ending the round, so you can click **Respawn** after dying. Turn it off for normal elimination behavior. It cannot reopen a match that has already ended. Respawning as Thanos or preserving special transformations is not guaranteed.
 
 These controls require exactly one loopback-connected player. Spawned pickups are limited to 100 outstanding items, and actions are rate-limited to avoid accidental click spam. Saved positions reset when you leave. You can also press F8 and enter:
 
@@ -232,14 +232,14 @@ First-time setup needs internet and may take a few minutes. Pinned components ar
 | Port 80, 3551 or 7777 is occupied | Close your other backend or host instance. Unrelated services are not stopped automatically. |
 | Setup fails | Read logs/setup.log and the error shown in the launcher. |
 | Server update fails | Close the running Fortnite session, then reopen START.cmd. |
-| Item or Gauntlet does not spawn | Read the message under Local tools. For the Gauntlet, keep Enable AGIDs checked. |
+| Item or Gauntlet does not spawn | Read the message at the bottom of **Tools**. For the Gauntlet, keep **Gauntlet support** on under **Advanced**. |
 | Respawn cannot continue an ended match | Start a fresh round with Practice respawn enabled before dying. |
 | Server does not start | Read logs/server-helper.log. The client will not open if host startup fails. |
 | Fortnite does not open | Read logs/client-helper.log and logs/backend.log. |
-| Play returns to the lobby | Check the Reboot window for Joinable: true and check the helper logs for a host failure. |
+| Play returns to the lobby | Check that the host window says Server open and check the helper logs for a host failure. |
 | A download has expired | Review a replacement build and update dependencies.lock.json with its checksum. |
 
-If the host shows **Joinable: true**, you can also press **F8** in Fortnite and enter **open 127.0.0.1:7777**. This connects to the existing host; it cannot start a missing server. If Medal also uses F8, its clip notification may appear.
+If the host window shows **Server open**, you can also press **F8** in Fortnite and enter **open 127.0.0.1:7777**. This connects to the existing host; it cannot start a missing server. If Medal also uses F8, its clip notification may appear.
 
 Detailed output is saved in logs/ instead of filling the launcher. Game-log paths are recorded in the helper logs. Fortnite 4.2 uses the shared `%LOCALAPPDATA%\FortniteGame\Saved` directory. Before launch, the launcher backs up and repairs a mismatched borderless startup resolution in the actual settings file. It asks you to close other Fortnite windows if that repair is needed. Shared logs are accepted only when their command line matches the current launch. HUD Scale → Apply succeeded in the latest owner test; the earlier crash's exact cause remains unproven.
 
@@ -259,7 +259,7 @@ npm test                   # Validation, startup coordination and backend tests
 
 Settings are stored in config.local.json. The player name defaults to Player; an existing valid name is preserved. Build identification uses embedded release strings rather than a manually entered version.
 
-The coordinator waits for backend HTTP/XMPP readiness, the user's Start server action, and then UDP port 7777 owned by its host process. Private per-session marker files connect the Reboot settings UI to the launcher. There is no timeout while choosing a playlist; login and server startup still have time limits. It closes its processes on startup failure, client exit or Ctrl+C. Automated orchestration tests cover readiness, failure and cancellation.
+The coordinator waits for backend HTTP/XMPP readiness, the user's Start server action, and then UDP port 7777 owned by its host process. Private per-session marker files connect the host window to the launcher. There is no timeout while choosing a playlist; login and server startup still have time limits. It closes its processes on startup failure, client exit or Ctrl+C. Automated orchestration tests cover readiness, failure and cancellation.
 
 GitHub Actions runs launcher and backend tests on Windows for code changes. Download tests cover interrupted transfers, HTTP errors, checksum mismatches, size limits and cancellation. Installer tests verify that invalid archives preserve the old DLL and successful replacement creates its backup.
 
@@ -274,7 +274,7 @@ LawinServer V1 remains a local single-user emulator on each PC. Multiplayer shar
 - launcher/ and desktop/: the Rust desktop launcher and its interface.
 - src/: launcher, validation and process management.
 - scripts/: setup, backend adaptations and Windows game startup.
-- server/: game-thread actions and Reboot UI for local practice tools.
+- server/: the NOVA DROP host window (`HostUI.h`, `HostWindow.h`, `HostUI.inl`) and game-thread actions. `tests/host-ui.cpp` runs the window without Fortnite.
 - tests/: installation, orchestration and backend integration checks.
 - dependencies.lock.json: pinned sources and DLL hashes.
 - [THIRD_PARTY.md](THIRD_PARTY.md): upstream sources, licenses and references.

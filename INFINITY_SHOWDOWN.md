@@ -5,9 +5,9 @@ A private Fortnite 4.2 late-game mode with a randomly assigned Thanos role. This
 ## Play
 
 1. The host selects **Infinity Showdown** in the launcher, chooses their Fortnite folder and launches.
-2. In Reboot, select **Infinity Showdown**, then **Start server**. It has its own button beside **Solo** and **Thanos (experimental)**. The mode uses the Carmine playlist for Thanos' ability HUD, with Solo gameplay rules, automatic supply drops disabled, gadget support and custom late-game rules.
+2. In the NOVA DROP Host window, select **Infinity Showdown**, then **Start server**. It has its own card beside **Classic** and **Thanos**. The mode uses the Carmine playlist for Thanos' ability HUD, with Solo gameplay rules, automatic supply drops disabled, gadget support and custom late-game rules.
 3. Friends choose **Join** and enter the host's VPN/LAN IP. The host controls the rules.
-4. Everyone presses Play to enter the island. Once everyone is connected, the host clicks **Start Bus** in Reboot.
+4. Everyone presses Play to enter the island. Once everyone is connected, the host clicks **Start Bus** in the host window.
 5. The bus flies across the arena with a 16-second jump window. Land first: you become eligible for random Thanos selection **20 seconds after touching the ground**. Selection only transforms a currently grounded player. No gauntlet drops from the sky.
 
 ## Rules
@@ -34,4 +34,4 @@ The pinned DLL saves the original six character-part slots, body type, gender an
 
 The pinned DLL uses Fortnite's native `StartsWithAirCraft` setting to initialize the arena during departure and gates the native jump RPC on arena readiness, the drop-start time and actual aircraft membership. Forced end-of-route ejection remains allowed. A crashing intermediate build that called the phase routine before the zone indicator existed is excluded from publication. The zone lifecycle repair completes initialization once after the bus, preserves the original fixed radius and center, and repairs overwritten zone fields without repeatedly restarting the storm. The final solo test confirmed both initialization stages and the visible wall through the transition. Countdown boundaries are covered by native assertions; repeated early input was not separately measured in the manual test. See [RELEASE_QA.md](RELEASE_QA.md) for actual observations.
 
-If the game cannot load the Thanos gadget, apply its abilities, or find the starter weapons, the mode reports a failure in Reboot and the affected player's F8 console. Stop the session and select Classic. This experimental mode does not silently claim a successful transformation when the game's gadget hook reports failure.
+If the game cannot load the Thanos gadget, apply its abilities, or find the starter weapons, the mode reports a failure in the host window and the affected player's F8 console. Stop the session and select Classic. This experimental mode does not silently claim a successful transformation when the game's gadget hook reports failure.

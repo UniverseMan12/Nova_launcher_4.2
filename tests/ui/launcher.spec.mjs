@@ -107,7 +107,7 @@ test('the glider follows real startup steps and hosts can copy an invitation', a
   const events = [event('Checking your installation...', 'pending'), event('Fortnite 4.2 verified', 'ok'), event('Preparing components...', 'pending'), event('Components ready', 'ok'), event('Starting backend...', 'pending')];
   const show = value => page.evaluate(value => mock.state({ busy: true, phase: 'launch', action: 'launch', ...value }), value);
   await show({ events }); await expect(page.locator('.route .stop.now')).toHaveText('Backend'); await expect(page.locator('.route .stop.done')).toHaveCount(2);
-  events.push(event('Backend ready', 'ok'), event('Opening server settings...', 'pending'), event('Choose a playlist in Reboot, then click Start server.'));
+  events.push(event('Backend ready', 'ok'), event('Opening server settings...', 'pending'), event('Choose a playlist in the host window, then click Start server.'));
   await show({ events }); await expect(page.locator('#hero-title')).toHaveAttribute('aria-label', 'Your move.'); await expect(page.locator('#hero-description')).toContainText('Start server');
   events.push(event('Starting server...', 'pending'), event('Server listening', 'ok'), event('Starting Fortnite...', 'pending'), event('Fortnite ready. Press Play in the lobby.', 'ok'), event('Keep this window open. Use Stop session to close the game.'));
   await show({ events, addresses: [{ name: 'Hamachi', address: '25.1.2.3' }] });
@@ -143,7 +143,9 @@ test('motion: startup clears by itself, scenes animate, and the GPU rests during
   const drawn = () => page.evaluate(() => Number(document.getElementById('scene').dataset.drawn || 0));
   await expect.poll(drawn).toBeGreaterThan(3);
   await page.locator('[data-rules=thanos]').click(); await expect(page.locator('body')).toHaveAttribute('data-scene', 'thanos');
-  const before = await drawn(); await expect.poll(drawn).toBeGreaterThan(before + 2);
+  const before = await drawn();
+  // The mode change is the heaviest picture, and busy test PCs draw it on a shared CPU.
+  await expect.poll(drawn, { timeout: 15000 }).toBeGreaterThan(before + 2);
   await page.evaluate(value => { document.hasFocus = () => false; mock.state({ busy: true, phase: 'launch', action: 'launch', events: [value] }); }, event('Fortnite ready. Press Play in the lobby.', 'ok'));
   await page.waitForTimeout(400); const resting = await drawn(); await page.waitForTimeout(600); expect(await drawn() - resting).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);

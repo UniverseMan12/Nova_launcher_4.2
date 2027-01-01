@@ -46,33 +46,7 @@ export function patchInfinity(root) {
   ]);
   edit('gui.h', [
     ['#include "LocalTools.h"','#include "LocalTools.h"\n#include "InfinityShowdown.h"'],
-    ['if (ImGui::Button("Solo")) PlaylistName = "/Game/Athena/Playlists/Playlist_DefaultSolo.Playlist_DefaultSolo";',
-     'if (ImGui::Button("Solo")) { InfinityShowdown::Enabled.store(false); SetIsLategame(false); PlaylistName = "/Game/Athena/Playlists/Playlist_DefaultSolo.Playlist_DefaultSolo"; }'],
-    ['if (ImGui::Button("Thanos (experimental)")) PlaylistName = "/Game/Athena/Playlists/Carmine/Playlist_Carmine.Playlist_Carmine";',
-     'if (ImGui::Button("Thanos (experimental)")) { InfinityShowdown::Enabled.store(false); SetIsLategame(false); Globals::bEnableAGIDs = true; PlaylistName = "/Game/Athena/Playlists/Carmine/Playlist_Carmine.Playlist_Carmine"; }\n\t\tImGui::SameLine();\n\t\tif (ImGui::Button("Infinity Showdown")) { InfinityShowdown::Enabled.store(true); SetIsLategame(true); Globals::bEnableAGIDs = true; LocalTools::PracticeRespawn.store(false); PlaylistName = "/Game/Athena/Playlists/Carmine/Playlist_Carmine.Playlist_Carmine"; InfinityShowdown::Report("Waiting for the Battle Bus. Every player has 10 respawns."); }'],
-    ['\tchar multiplayerMode[2] = {};',
-     '\tchar showdown[2] = {};\n\tif (GetEnvironmentVariableA("FORTNITE_LAUNCHER_SHOWDOWN", showdown, sizeof(showdown)) == 1 && showdown[0] == \'1\') {\n\t\tInfinityShowdown::Enabled.store(true);\n\t\tSetIsLategame(true); Globals::bEnableAGIDs = true;\n\t\tPlaylistName = "/Game/Athena/Playlists/Carmine/Playlist_Carmine.Playlist_Carmine";\n\t\tLocalTools::PracticeRespawn.store(false);\n\t}\n\tchar multiplayerMode[2] = {};'],
     // Existing late-game kit mutates inventory from its GUI thread. Our kit runs only on the game thread.
-    ['for (int z = 0; z < ClientConnections.Num(); z++)','for (int z = 0; !InfinityShowdown::Enabled.load() && z < ClientConnections.Num(); z++)'],
-    ['CreateThread(0, 0, LateGameThread, 0, 0, 0);', 'if (InfinityShowdown::Enabled.load()) InfinityShowdown::BusRequested.store(true);\n\t\t\t\t\t\t\t\telse CreateThread(0, 0, LateGameThread, 0, 0, 0);'],
-    ['\t\tif (ImGui::Button("Start server")) {',
-     '\t\tif (InfinityShowdown::Enabled.load()) { ImGui::TextUnformatted("Infinity Showdown: random Thanos, 10 respawns, retained loot."); }\n\t\tif (ImGui::Button("Start server")) {\n\t\t\tif (InfinityShowdown::Enabled.load()) { SetIsLategame(true); Globals::bEnableAGIDs = true; PlaylistName = "/Game/Athena/Playlists/Carmine/Playlist_Carmine.Playlist_Carmine"; }']
+    ['for (int z = 0; z < ClientConnections.Num(); z++)','for (int z = 0; !InfinityShowdown::Enabled.load() && z < ClientConnections.Num(); z++)']
   ]);
-  // Upgrade previously patched sources too: ordinary Thanos uses the unmodified
-  // Carmine playlist, with no Showdown zone, kit or respawn rules.
-  const gui = path.join(directory, 'gui.h');
-  let source = fs.readFileSync(gui, 'utf8');
-  if (!source.includes('FORTNITE_LAUNCHER_THANOS')) {
-    const before = '\tchar showdown[2] = {};';
-    if (source.split(before).length !== 2) throw new Error('Missing launcher mode initialization in gui.h');
-    source = source.replace(before, `\tchar thanos[2] = {};
-\tif (GetEnvironmentVariableA("FORTNITE_LAUNCHER_THANOS", thanos, sizeof(thanos)) == 1 && thanos[0] == '1') {
-\t\tInfinityShowdown::Enabled.store(false);
-\t\tSetIsLategame(false); Globals::bEnableAGIDs = true;
-\t\tPlaylistName = "/Game/Athena/Playlists/Carmine/Playlist_Carmine.Playlist_Carmine";
-\t\tLocalTools::PracticeRespawn.store(false);
-\t}
-${before}`);
-    fs.writeFileSync(gui, source);
-  }
 }

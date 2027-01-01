@@ -18,12 +18,12 @@ const RULES = {
 };
 const JOIN = { title: ['Drop in', 'together.'], text: 'Your friend is already on the island. Paste their invitation and go.', note: 'Your host chooses the game mode.' };
 const NOTES = {
-  solo: 'Play on your own. Your mode is preselected in Reboot. Click Start server, then Play in Fortnite.',
-  host: 'Use the same LAN or VPN. Copy an invitation once hosting starts. When everyone is on the island, click Start Bus Countdown in Reboot.',
+  solo: 'Play on your own. Your mode is preselected in the host window. Click Start server, then Play in Fortnite.',
+  host: 'Use the same LAN or VPN. Copy an invitation once hosting starts. When everyone is on the island, click Start Bus in the host window.',
   join: 'You both need Fortnite 4.2 and the same LAN or VPN network.'
 };
-const thanosNote = 'Thanos is preselected in Reboot. Click Start server, then Play in Fortnite. Start Bus Countdown when everyone is ready.';
-const showdownNote = 'Choose Start server in Reboot. Once everyone has joined the island, click Start Bus. The server chooses Thanos automatically.';
+const thanosNote = 'Thanos is preselected in the host window. Click Start server, then Play in Fortnite. Start the bus when everyone is ready.';
+const showdownNote = 'Click Start server in the host window. Once everyone has joined the island, click Start Bus. The server chooses Thanos automatically.';
 
 /* ---------- Helpers ---------- */
 function showError(error) { $('error-text').textContent = error?.message || String(error); $('error-banner').hidden = false; }
@@ -153,12 +153,12 @@ async function start(action) {
 }
 
 /* ---------- The drop: real startup stages from the session engine ---------- */
-const HOSTING = ['Game check', 'Components', 'Backend', 'Reboot', 'Server', 'Fortnite'];
+const HOSTING = ['Game check', 'Components', 'Backend', 'Host window', 'Server', 'Fortnite'];
 const GUEST = ['Game check', 'Components', 'Backend', 'Fortnite'];
 // [message start, stage name, finished]
 const PROGRESS = [
   ['Checking your installation', 'Game check'], ['Preparing launcher files', 'Game check'], ['Preparing components', 'Components'], ['Components ready', 'Components', true],
-  ['Starting backend', 'Backend'], ['Backend ready', 'Backend', true], ['Opening server settings', 'Reboot'], ['Choose a playlist', 'Reboot'],
+  ['Starting backend', 'Backend'], ['Backend ready', 'Backend', true], ['Opening server settings', 'Host window'], ['Choose a playlist', 'Host window'],
   ['Starting server', 'Server'], ['Server listening', 'Server', true], ['Starting Fortnite', 'Fortnite'], ['Fortnite ready', 'Fortnite', true]
 ];
 let route = '';
@@ -173,8 +173,8 @@ function renderDrop() {
   $('route').hidden = downloading;
   if (state.phase === 'stopping') headline(['Heading', 'back.'], state.message);
   else if (downloading) headline(['Gearing', 'up.'], 'Fortnite 4.2 is on its way. Keep the launcher open while it installs.');
-  else if (ready) headline(["You're", 'in.'], has('Fortnite ready. Press Play when') ? 'Press Play in Fortnite when your host is ready.' : mode === 'host' ? 'Press Play in the lobby. Click Start Bus Countdown in Reboot when everyone is on the island.' : 'Press Play in the Fortnite lobby. Keep the launcher open while you play.');
-  else if (choosing) headline(['Your', 'move.'], 'Your mode is selected in Reboot. Click Start server there to continue.');
+  else if (ready) headline(["You're", 'in.'], has('Fortnite ready. Press Play when') ? 'Press Play in Fortnite when your host is ready.' : mode === 'host' ? 'Press Play in the lobby. Click Start Bus in the host window when everyone is on the island.' : 'Press Play in the Fortnite lobby. Keep the launcher open while you play.');
+  else if (choosing) headline(['Your', 'move.'], 'Your mode is selected in the host window. Click Start server there to continue.');
   else headline(['Hold', 'tight.'], state.action === 'launch' ? 'Getting your island ready. This takes longer the first time.' : 'Checking your launcher files. Follow along in Activity.');
   if (downloading) return;
   const stops = state.action !== 'launch' ? HOSTING.slice(0, 2) : mode === 'join' ? GUEST : HOSTING;
