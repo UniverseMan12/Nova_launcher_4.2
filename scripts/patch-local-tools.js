@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 export function patchLocalTools(root) {
   const dir = path.join(root, 'Project Reboot 3.0');
   const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'server');
-  for (const name of ['LocalTools.h', 'LocalToolsAppearance.inl', 'LocalTools.inl', 'LocalToolsUI.inl', 'LocalToolsCatalog.h', 'LocalToolsCommands.inl', 'InfinityRules.h', 'InfinityShowdown.h', 'InfinityShowdown.inl', 'DeathCreditRules.h']) {
+  for (const name of ['LocalTools.h', 'LocalToolsAppearance.inl', 'LocalTools.inl', 'LocalToolsCatalog.h', 'LocalToolsCommands.inl', 'InfinityRules.h', 'InfinityShowdown.h', 'InfinityShowdown.inl', 'DeathCreditRules.h']) {
     fs.copyFileSync(path.join(source, name), path.join(dir, name));
   }
   const edit = (name, replacements) => {
@@ -19,10 +19,7 @@ export function patchLocalTools(root) {
     fs.writeFileSync(file, '// Launcher local tools v1\n' + text);
   };
   edit('gui.h', [
-    ['#include "globals.h"', '#include "globals.h"\n#include "LocalTools.h"'],
-    ['static inline void MainUI()\n{', '#include "LocalToolsUI.inl"\n\nstatic inline void MainUI()\n{\n\tLauncherLocalToolsUI();'],
-    ['\tImGui::Checkbox("Infinite Ammo", &Globals::bInfiniteAmmo);', '\t// Local tools supply ammo as well as preserving it.'],
-    ['\tImGui::Checkbox("Infinite Materials", &Globals::bInfiniteMaterials);', '\t// Local tools refill the client-visible material stacks.']
+    ['#include "globals.h"', '#include "globals.h"\n#include "LocalTools.h"']
   ]);
   edit('NetDriver.cpp', [
     ['#include "gui.h"', '#include "gui.h"\n#include "LocalTools.inl"'],

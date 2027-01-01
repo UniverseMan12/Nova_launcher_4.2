@@ -20,7 +20,7 @@ export async function runSession({ startBackend, startGame, status = () => {}, s
     if (!join) {
       status('Opening server settings...', 'pending');
       const server = startGame('server', phase => {
-        if (phase === 'configure') status('Choose a playlist in Reboot, then click Start server.', 'info');
+        if (phase === 'configure') status('Choose a playlist in the host window, then click Start server.', 'info');
         if (phase === 'starting') status('Starting server...', 'pending');
       }); resources.push(server);
       server.closed.then(() => rejectFailure(new Error('Game server stopped. See logs/server-helper.log.')));

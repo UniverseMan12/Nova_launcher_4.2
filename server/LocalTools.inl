@@ -407,7 +407,17 @@ namespace LocalTools {
         }
     }
 
+    static void CountPlayers(UNetDriver* driver) {
+        int count = 0;
+        if (Globals::bStartedListening && driver) {
+            auto& connections = driver->GetClientConnections();
+            for (int i = 0; i < connections.Num(); ++i) if (connections.at(i) && connections.at(i)->GetPlayerController()) ++count;
+        }
+        ConnectedPlayers.store(count);
+    }
+
     void Tick(UNetDriver* driver) {
+        CountPlayers(driver);
         if (InfinityShowdown::Enabled.load()) { TakeRequest(); return; }
         if (!Globals::bStartedListening || !driver) return;
         using Clock = std::chrono::steady_clock;

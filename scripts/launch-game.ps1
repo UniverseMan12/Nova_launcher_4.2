@@ -113,7 +113,7 @@ try {
             $session.HideServerViewport($gameId)
             $game.Refresh()
             if ($game.HasExited) { throw 'Game server exited before opening settings.' }
-            if ((Get-Date) -gt $deadline) { throw 'Reboot settings did not open. Check the pinned server build.' }
+            if ((Get-Date) -gt $deadline) { throw 'The host window did not open. Check the pinned server build.' }
             Start-Sleep -Milliseconds 400
         }
         Write-Output 'LAUNCHER_CONFIGURE:server'

@@ -14,7 +14,7 @@ namespace LocalTools {
     inline Request Pending;
     inline std::atomic<bool> PracticeRespawn(true), InfiniteAmmo(false), InfiniteMaterials(false);
     inline std::atomic<bool> AutoHeal(false), HasSavedSpot(false), PlayerReady(false);
-    inline std::atomic<int> SpawnedLootCount(0), LocalPlayerCount(0);
+    inline std::atomic<int> SpawnedLootCount(0), LocalPlayerCount(0), ConnectedPlayers(0);
     inline std::mutex StatusMutex;
     inline std::string Status = "Join your local match to use these tools.";
     inline void Report(const std::string& message) {

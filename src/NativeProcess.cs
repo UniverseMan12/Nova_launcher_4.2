@@ -65,7 +65,7 @@ public sealed class LocalGameSession : IDisposable
             owned.Add(info.pid); return info.pid;
         } finally { CloseHandle(info.thread); CloseHandle(info.process); }
     }
-    // Only the owned host's Unreal viewport is hidden. Reboot's settings use another class.
+    // Only the owned host's Unreal viewport is hidden. The NOVA DROP host window uses another class.
     public void HideServerViewport(int pid) {
         if (!owned.Contains(pid)) throw new InvalidOperationException("Process is not owned by this session.");
         EnumWindows(delegate(IntPtr window, IntPtr parameter) {

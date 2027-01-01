@@ -32,3 +32,7 @@ At the owner's request, ordinary Thanos and Infinity Showdown now share the exis
 ## 0.5.0 scenes
 
 No new artwork. `ui/scene.js` draws the existing images above with a WebGL shader that adds colour grading, parallax, light, embers and the change between modes; the files are unchanged. Classic uses `season4-showdown.jpg`, both Thanos modes use `thanos.png`, and Join friend, Settings and Activity use `hop-rocks.jpg`. The glider and interface icons are drawn in code.
+
+## Host window
+
+No new artwork. `server/art/` holds smaller copies of images above for the host window inside the game server: `classic.jpg` (`season4-showdown.jpg`), `thanos.jpg` (`thanos.png`), `rift.jpg` (`hop-rocks.jpg`), `season4.jpg` and `emblem.png` (`nova-drop.png`). `server/HostUI.h` crops, tints and moves them in code.
